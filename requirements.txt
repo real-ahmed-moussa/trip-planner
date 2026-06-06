@@ -1,0 +1,7 @@
+crewai[tools]>=0.193.0
+openai>=1.13.0
+gradio>=4.31.0
+reportlab>=4.1.0
+matplotlib>=3.8.0
+numpy>=1.26.0
+python-dotenv>=1.0.0

@@ -1,0 +1,100 @@
+# config/tasks.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+# Six task definitions for a Process.hierarchical crew.
+#
+# The manager LLM orchestrates delegation and accumulates all completed task
+# outputs — agents do not need to pull from memory or context explicitly.
+# Each description tells the agent what the manager will have briefed it on.
+#
+# output_pydantic cannot be expressed in YAML — attached in crew.py.
+# ─────────────────────────────────────────────────────────────────────────────
+
+budget_task:
+  description: >
+    Calculate a full budget breakdown for {num_travelers} traveler(s) visiting
+    {destination} for {num_days} days with a total budget of ${budget} USD.
+    Use the budget_calculator tool first, then use currency_converter to show
+    all category amounts in the local currency as well.
+    Account for {travel_style} travel style — a luxury traveller's
+    accommodation split differs from a backpacker's.
+    State each category cap clearly — the manager will relay these to every
+    downstream agent as hard limits.
+  expected_output: >
+    A budget breakdown with every category in both USD and local currency,
+    with each category cap stated explicitly, plus a short cost-of-living
+    note for {destination}.
+  agent: budget_analyst
+
+destination_task:
+  description: >
+    Research {destination} for a {num_days}-day trip by {num_travelers}
+    traveler(s). Cover: visa/entry requirements, best neighbourhoods to stay
+    by {travel_style}, getting around locally, cultural etiquette, safety
+    tips, and any current travel advisories. Note anything relevant to these
+    dietary preferences: {dietary_preferences}.
+  expected_output: >
+    A destination brief with entry requirements, neighbourhood guide, local
+    transport options, cultural etiquette, and safety notes.
+  agent: destination_researcher
+
+transport_task:
+  description: >
+    Find flight options to {destination} for {num_travelers} traveler(s)
+    with a {travel_style} travel style.
+    The manager has provided you with the flights budget cap from the budget
+    analyst — do not exceed it.
+    Include typical airlines, approximate journey times, layover options,
+    and best booking windows. Present three tiers: budget / mid-range / premium.
+  expected_output: >
+    Three flight options (budget, mid-range, premium) with estimated total
+    cost, airline(s), journey time, and a booking tip for each.
+  agent: transport_specialist
+
+accommodation_task:
+  description: >
+    Find accommodation in {destination} for {num_travelers} traveler(s) for
+    {num_days} nights with a {travel_style} travel style.
+    The manager has provided you with the accommodation budget cap from the
+    budget analyst — do not exceed it.
+    Special requests: {special_requests}.
+    Present three options: budget / mid-range / premium.
+  expected_output: >
+    Three accommodation options with nightly rate, location, standout
+    amenities, and booking platform recommendation.
+  agent: accommodation_specialist
+
+local_gems_task:
+  description: >
+    Curate activities, dining, and local experiences in {destination} for
+    {num_days} days with a {travel_style} travel style.
+    The manager has provided you with the activities and food budget caps from
+    the budget analyst — respect them strictly.
+    Dietary preferences: {dietary_preferences}.
+    Special requests: {special_requests}.
+    Group recommendations by type: culture / food / adventure / relaxation.
+  expected_output: >
+    A curated list of experiences grouped by type, each with a short
+    description and estimated cost. Include at least two hidden-gem picks
+    not obvious from standard tourist guides.
+  agent: local_gems_specialist
+
+itinerary_task:
+  description: >
+    Build a complete day-by-day itinerary for {num_days} days in {destination}
+    for {num_travelers} traveler(s) with a ${budget} total budget.
+    The manager has provided you with the full outputs from all five specialist
+    agents — budget breakdown, destination brief, flight options, accommodation
+    options, and local experiences. Use all of them:
+      - Enforce the daily spend cap from the budget breakdown
+      - Use the destination brief for neighbourhoods, transport, and etiquette
+      - Select the most suitable flight tier for {travel_style}
+      - Select the best accommodation and keep it consistent throughout
+      - Distribute activities, dining, and gems logically across the days
+    Day 1 must be light — account for arrival fatigue.
+    The sum of all daily costs must not exceed ${budget} USD total.
+    Travel style: {travel_style}. Special requests: {special_requests}.
+  expected_output: >
+    A structured itinerary where every day has morning / afternoon / evening
+    activities, the chosen accommodation, and an estimated daily cost in USD.
+    Close with 5 practical travel tips specific to {destination}.
+  agent: itinerary_builder

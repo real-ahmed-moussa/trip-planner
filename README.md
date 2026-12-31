@@ -99,4 +99,4 @@ python tests.py
  - **Memory persistence:** Cross-session memory accumulates across runs, enabling the crew to recall and apply preferences from past trips.
 
 ## 📝 License
-This project is shared for portfolio purposes only and may not be used for commercial purposes without permission.
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs my permission.

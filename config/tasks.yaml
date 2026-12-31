@@ -28,7 +28,7 @@ budget_task:
 destination_task:
   description: >
     Research {destination} for a {num_days}-day trip by {num_travelers}
-    traveler(s). Cover: visa/entry requirements, best neighbourhoods to stay
+    traveler(s) coming from {origin}. Cover: visa/entry requirements, best neighbourhoods to stay
     by {travel_style}, getting around locally, cultural etiquette, safety
     tips, and any current travel advisories. Note anything relevant to these
     dietary preferences: {dietary_preferences}.
@@ -39,7 +39,7 @@ destination_task:
 
 transport_task:
   description: >
-    Find flight options to {destination} for {num_travelers} traveler(s)
+    Find flight options from {origin} to {destination} for {num_travelers} traveler(s)
     with a {travel_style} travel style.
     The manager has provided you with the flights budget cap from the budget
     analyst — do not exceed it.

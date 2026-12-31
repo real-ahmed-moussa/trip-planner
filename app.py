@@ -249,7 +249,7 @@ TASK_NAMES = [
     "Itinerary Build",
 ]
 
-def run_planner(destination, budget, travelers, days, style, dietary, special):
+def run_planner(origin, destination, budget, travelers, days, style, dietary, special):
     """
     Generator that:
       1. Runs the crew in a background thread (keeps Gradio responsive)
@@ -261,6 +261,7 @@ def run_planner(destination, budget, travelers, days, style, dietary, special):
         return
 
     inputs = {
+        "origin":              origin.strip() or "an unspecified city",
         "destination":         destination.strip(),
         "budget":              float(budget),
         "num_travelers":       int(travelers),
@@ -387,6 +388,8 @@ with gr.Blocks(title="AI Travel Planner", theme=gr.themes.Soft()) as demo:
     with gr.Row():
         with gr.Column(scale=1, min_width=320):
             gr.Markdown("### Trip Details")
+            origin = gr.Textbox(label="Flying From",
+                                placeholder="e.g. Toronto, Canada")
             destination = gr.Textbox(label="Destination",
                                      placeholder="e.g. Kyoto, Japan")
             with gr.Row():
@@ -435,7 +438,7 @@ with gr.Blocks(title="AI Travel Planner", theme=gr.themes.Soft()) as demo:
 
     run_btn.click(
         fn=run_planner,
-        inputs=[destination, budget, travelers, days, style, dietary, special],
+        inputs=[origin, destination, budget, travelers, days, style, dietary, special],
         outputs=[status_log, budget_chart, itinerary_html, pdf_output],
     )
 

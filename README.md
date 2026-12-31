@@ -39,8 +39,6 @@ Planning a trip from scratch involves researching visa requirements, comparing f
  ┣ 📂 config
  ┃ ┣ 📜 agents.yaml
  ┃ ┗ 📜 tasks.yaml
- ┣ 📂 memory
- ┃ ┗ 📜 long_term_memory.db
  ┣ 📜 app.py
  ┣ 📜 crew.py
  ┣ 📜 schemas.py

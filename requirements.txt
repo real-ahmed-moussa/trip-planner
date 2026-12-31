@@ -1,4 +1,4 @@
-crewai[tools]>=0.193.0
+crewai[tools]>=1.15.56
 openai>=1.13.0
 gradio>=4.31.0
 reportlab>=4.1.0

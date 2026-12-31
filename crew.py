@@ -4,26 +4,19 @@ crew.py
 Wires YAML config → Agent / Task objects using the @CrewBase pattern.
 
 Memory:
-  memory=True  →  CrewAI auto-initialises ShortTermMemory + EntityMemory
-  embedder     →  passed to Crew(), picked up by both RAG memory types
-  LongTermMemory is injected explicitly with LTMSQLiteStorage (SQLite only)
-
-The embedder dict uses the confirmed correct format from CrewAI docs:
-  { "provider": "openai", "config": { "model": "text-embedding-3-small" } }
+  Memory(storage="./memory")  →  saved between runs
 OPENAI_API_KEY is read from the environment automatically by CrewAI/ChromaDB.
 ─────────────────────────────────────────────────────────────────
 """
 
 import os
-from crewai import Agent, Task, Crew, Process, LLM
+from crewai import Agent, Task, Crew, Process, LLM, Memory
 from crewai.project import CrewBase, agent, task, crew
-from crewai.memory import LongTermMemory
-from crewai.memory.storage.ltm_sqlite_storage import LTMSQLiteStorage
 
 from tools import search_tool, budget_calculator, currency_converter
 from schemas import BudgetBreakdown, ItineraryOutput
 
-GPT4O = LLM(model="openai/gpt-4o", temperature=0.3)
+GPT6 = LLM(model="openai/gpt-6-luna", temperature=0.3, reasoning_effort="none")
 
 
 @CrewBase
@@ -36,7 +29,7 @@ class TravelPlannerCrew:
     def manager(self) -> Agent:
         return Agent(
             config=self.agents_config["manager"],
-            llm=GPT4O,
+            llm=GPT6,
             allow_delegation=True,
             verbose=True,
         )
@@ -45,7 +38,7 @@ class TravelPlannerCrew:
     def budget_analyst(self) -> Agent:
         return Agent(
             config=self.agents_config["budget_analyst"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[budget_calculator, currency_converter],
             allow_delegation=False,
             verbose=True,
@@ -55,7 +48,7 @@ class TravelPlannerCrew:
     def destination_researcher(self) -> Agent:
         return Agent(
             config=self.agents_config["destination_researcher"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[search_tool],
             allow_delegation=False,
             verbose=True,
@@ -65,7 +58,7 @@ class TravelPlannerCrew:
     def transport_specialist(self) -> Agent:
         return Agent(
             config=self.agents_config["transport_specialist"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[search_tool],
             allow_delegation=False,
             verbose=True,
@@ -75,7 +68,7 @@ class TravelPlannerCrew:
     def accommodation_specialist(self) -> Agent:
         return Agent(
             config=self.agents_config["accommodation_specialist"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[search_tool],
             allow_delegation=False,
             verbose=True,
@@ -85,7 +78,7 @@ class TravelPlannerCrew:
     def local_gems_specialist(self) -> Agent:
         return Agent(
             config=self.agents_config["local_gems_specialist"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[search_tool],
             allow_delegation=False,
             verbose=True,
@@ -95,7 +88,7 @@ class TravelPlannerCrew:
     def itinerary_builder(self) -> Agent:
         return Agent(
             config=self.agents_config["itinerary_builder"],
-            llm=GPT4O,
+            llm=GPT6,
             tools=[],
             allow_delegation=False,
             verbose=True,
@@ -143,18 +136,16 @@ class TravelPlannerCrew:
             process=Process.hierarchical,
             manager_agent=self.manager(),
             verbose=True,
-            memory=True,
-            embedder={
-                "provider": "openai",
-                "config": {
-                    "model": "text-embedding-3-small",
-                    "api_key": os.environ.get("OPENAI_API_KEY"),
+            memory=Memory(
+                llm=GPT6,
+                storage="./memory",
+                embedder={
+                    "provider": "openai",
+                    "config": {
+                        "model_name": "text-embedding-3-small",
+                        "api_key": os.environ.get("OPENAI_API_KEY"),
+                    },
                 },
-            },
-            long_term_memory=LongTermMemory(
-                storage=LTMSQLiteStorage(
-                    db_path="./memory/long_term_memory.db"
-                )
             ),
         )
 
